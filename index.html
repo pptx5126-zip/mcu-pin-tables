@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>单片机引脚功能总表</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel2:#1d2639; --line:#2a3450;
+    --txt:#e6ebf5; --mut:#93a0bd; --acc:#4da3ff;
+    --thead:#131b2c; --rowline:#202943; --hover:#1b2438;
+    --line-strong:#3b4a70; --acc-ink:#06121f; --sb:#32405f;
+    --head-grad:linear-gradient(135deg,#12203a,#1a2c52 60%,#14324b);
+    --icon-filter:invert(.55);
+    color-scheme:dark;
+    --c-tim:#7ee787; --c-uart:#79b8ff; --c-spi:#56d4dd; --c-i2c:#ffab5e;
+    --c-can:#ff7b72; --c-adc:#ff9fce; --c-usb:#c792ea; --c-eth:#7adcf0;
+    --c-sdio:#d0a06e; --c-fsmc:#b4a0ff; --c-dcmi:#a8cc5c; --c-dbg:#8b9bb4;
+    --c-sys:#f2cc60;
+  }
+  :root[data-theme="light"]{
+    color-scheme:light;
+    --bg:#f5f7fa; --panel2:#ffffff; --line:#d6dde8; --txt:#18202c; --mut:#5c6b80;
+    --acc:#1f6feb; --thead:#eef2f8; --rowline:#e2e8f1; --hover:#eef4fd;
+    --line-strong:#b9c5d8; --acc-ink:#ffffff; --sb:#c3cddd;
+    --head-grad:linear-gradient(135deg,#eef4ff,#e8eefc 60%,#e9f4f8);
+    --icon-filter:none;
+    --c-tim:#1a7f37; --c-uart:#0b62c4; --c-spi:#0f7c86; --c-i2c:#b45309;
+    --c-can:#c62828; --c-adc:#b13f7e; --c-usb:#7b3fb5; --c-eth:#0f7f96;
+    --c-sdio:#8a5a24; --c-fsmc:#5b4bc4; --c-dcmi:#5c7a12; --c-dbg:#5a6b85;
+    --c-sys:#8a6a00;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--bg);color:var(--txt);overflow:hidden;
+    display:flex;flex-direction:column;
+    font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;font-size:14px;line-height:1.55;}
+  .wrap{width:100%;max-width:1500px;margin:0 auto;padding-left:28px;padding-right:28px;}
+  header{flex:none;background:var(--head-grad);
+    border-bottom:1px solid var(--line);padding:12px 0 10px;}
+  .head-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  h1{margin:0;font-size:18px;font-weight:650;letter-spacing:.3px;}
+  h1 em{font-style:normal;color:var(--mut);font-weight:500;font-size:13.5px;margin-left:6px;}
+  .head-right{margin-left:auto;display:flex;align-items:center;gap:12px;min-width:0;}
+  .sub{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .theme-btn{width:30px;height:30px;flex:none;display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--mut);cursor:pointer;
+    transition:color .12s,border-color .12s;}
+  .theme-btn:hover{color:var(--txt);border-color:var(--line-strong);}
+  .theme-btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px;}
+  .theme-btn svg{width:15px;height:15px;}
+  main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+    padding-top:10px;padding-bottom:12px;}
+
+  /* ===== 单片机切换 ===== */
+  .mcu-bar{flex:none;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
+  .seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);
+    border-radius:9px;padding:3px;gap:3px;}
+  .seg button{font:inherit;font-size:12.5px;color:var(--mut);background:none;border:0;
+    border-radius:6px;padding:5px 13px;cursor:pointer;white-space:nowrap;
+    transition:background .12s,color .12s;}
+  .seg button:hover{color:var(--txt);}
+  .seg button.active{background:var(--acc);color:var(--acc-ink);font-weight:600;}
+  .seg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px;}
+  .pkg{color:var(--mut);font-size:12px;margin-left:auto;white-space:nowrap;}
+
+  /* ===== 工具栏 ===== */
+  .toolbar{flex:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;}
+  .search{position:relative;display:flex;align-items:center;gap:8px;flex:0 1 320px;min-width:220px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:0 12px;height:34px;
+    transition:border-color .15s;}
+  .search:focus-within{border-color:var(--acc);}
+  .search .ico{width:14px;height:14px;color:var(--mut);flex:none;}
+  .search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--txt);
+    font:inherit;font-size:13px;height:100%;}
+  .search input::placeholder{color:var(--mut);opacity:.8;}
+  .search input::-webkit-search-cancel-button{filter:var(--icon-filter);cursor:pointer;}
+  .filters{display:flex;flex-wrap:wrap;gap:5px;}
+  .fbtn{font:inherit;font-size:12px;color:var(--mut);background:var(--panel2);
+    border:1px solid var(--line);border-radius:16px;padding:3px 10px;cursor:pointer;
+    transition:background .12s,color .12s,border-color .12s;}
+  .fbtn:hover{color:var(--txt);border-color:var(--line-strong);}
+  .fbtn.active{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600;}
+  .fbtn:focus-visible,.search input:focus-visible{outline:2px solid var(--acc);outline-offset:2px;}
+  .search input:focus-visible{outline:none;}
+  .stat{color:var(--mut);font-size:12px;margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap;}
+
+  /* ===== 表格（内部滚动） ===== */
+  .tbl-wrap{flex:1 1 auto;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:10px;
+    scrollbar-color:var(--sb) var(--bg);}
+  table{border-collapse:separate;border-spacing:0;width:100%;min-width:1120px;font-size:13px;}
+  thead th{position:sticky;top:0;z-index:2;background:var(--thead);color:var(--mut);font-weight:600;
+    text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap;}
+  tbody td{padding:7px 10px;border-bottom:1px solid var(--rowline);vertical-align:top;}
+  tbody tr:last-child td{border-bottom:0;}
+  tbody tr:hover td{background:var(--hover);}
+  td.pin-no{font-weight:700;color:var(--acc);width:52px;font-variant-numeric:tabular-nums;}
+  td.pin-nm{font-family:Consolas,"Courier New",monospace;font-weight:700;white-space:nowrap;width:84px;}
+  td.pin-type{white-space:nowrap;color:var(--mut);font-size:12px;width:64px;}
+  .col-ds{width:190px;}
+  .col-ad{width:250px;}
+  tr.pwr td.pin-nm{color:#aab6d0;}
+  tr.spec td.pin-nm{color:var(--c-sys);}
+  tr.dbg td.pin-nm{color:var(--c-dbg);}
+
+  .af{display:flex;flex-wrap:wrap;gap:4px;}
+  .afc{font-size:11px;padding:1px 7px;border-radius:9px;white-space:nowrap;border:1px solid transparent;}
+  .af-TIM{background:rgba(126,231,135,.12);color:var(--c-tim);border-color:rgba(126,231,135,.35);}
+  .af-UART{background:rgba(121,184,255,.12);color:var(--c-uart);border-color:rgba(121,184,255,.35);}
+  .af-SPI{background:rgba(86,212,221,.12);color:var(--c-spi);border-color:rgba(86,212,221,.35);}
+  .af-I2C{background:rgba(255,171,94,.12);color:var(--c-i2c);border-color:rgba(255,171,94,.35);}
+  .af-CAN{background:rgba(255,123,114,.12);color:var(--c-can);border-color:rgba(255,123,114,.35);}
+  .af-ADC{background:rgba(255,159,206,.12);color:var(--c-adc);border-color:rgba(255,159,206,.35);}
+  .af-USB{background:rgba(199,146,234,.12);color:var(--c-usb);border-color:rgba(199,146,234,.35);}
+  .af-ETH{background:rgba(122,220,240,.12);color:var(--c-eth);border-color:rgba(122,220,240,.35);}
+  .af-SDIO{background:rgba(208,160,110,.12);color:var(--c-sdio);border-color:rgba(208,160,110,.35);}
+  .af-FSMC{background:rgba(180,160,255,.12);color:var(--c-fsmc);border-color:rgba(180,160,255,.35);}
+  .af-DCMI{background:rgba(168,204,92,.12);color:var(--c-dcmi);border-color:rgba(168,204,92,.35);}
+  .af-DBG{background:rgba(139,155,180,.12);color:var(--c-dbg);border-color:rgba(139,155,180,.35);}
+  .af-SYS{background:rgba(242,204,96,.12);color:var(--c-sys);border-color:rgba(242,204,96,.35);}
+  .af-COMP{background:rgba(255,123,114,.12);color:var(--c-can);border-color:rgba(255,123,114,.35);}
+  .note{color:var(--mut);font-size:12px;max-width:250px;}
+  .empty td{padding:40px 16px;text-align:center;color:var(--mut);font-size:13px;}
+
+  @media (max-width:900px){
+    .wrap{padding-left:14px;padding-right:14px;}
+    h1{font-size:16px;}
+    h1 em{display:block;margin:2px 0 0;font-size:12.5px;}
+    .sub{display:none;}
+    .search{flex:1 1 100%;min-width:0;}
+    .stat{margin-left:0;flex-basis:100%;}
+    .pkg{margin-left:0;}
+    .seg{width:100%;}
+    .seg button{flex:1;padding:5px 4px;font-size:11.5px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head-row">
+    <h1><span id="mcuTitle">STM32F407VET6</span><em>引脚功能总表</em></h1>
+    <div class="head-right">
+      <div class="sub" id="mcuMeta">数据依据数据手册整理</div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="切换到浅色模式" title="切换浅色 / 深色">
+        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="mcu-bar">
+    <div class="seg" id="mcuBar" role="group" aria-label="选择单片机"></div>
+    <span class="pkg" id="pkgInfo"></span>
+  </div>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="search" placeholder="搜索：PA9 / USART1_TX / CAN / ADC3 / 68"
+             autocomplete="off" spellcheck="false" aria-label="搜索引脚号、引脚名或外设">
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="按外设筛选"></div>
+    <span class="stat" id="count" aria-live="polite"></span>
+  </div>
+
+  <div class="tbl-wrap" id="tblWrap">
+    <table aria-label="单片机引脚功能总表">
+      <thead>
+        <tr>
+          <th scope="col">引脚</th><th scope="col">名称</th><th scope="col">类型</th>
+          <th scope="col" class="col-ds">复位后功能 / 说明</th>
+          <th scope="col" id="afHead">复用功能</th>
+          <th scope="col" class="col-ad">附加功能 / 注意事项</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+const PINS_F407 = [
+{n:1,nm:"PE2",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{SYS:["TRACECLK"],FSMC:["FSMC_A23"],ETH:["ETH_MII_TXD3"]}},
+{n:2,nm:"PE3",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{SYS:["TRACED0"],FSMC:["FSMC_A19"]}},
+{n:3,nm:"PE4",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{SYS:["TRACED1"],FSMC:["FSMC_A20"],DCMI:["DCMI_D4"]}},
+{n:4,nm:"PE5",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{SYS:["TRACED2"],FSMC:["FSMC_A21"],TIM:["TIM9_CH1"],DCMI:["DCMI_D6"]}},
+{n:5,nm:"PE6",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{SYS:["TRACED3"],FSMC:["FSMC_A22"],TIM:["TIM9_CH2"],DCMI:["DCMI_D7"]}},
+{n:6,nm:"VBAT",ty:"S",cat:"SPEC",ds:"备份电源（接电池或 VDD）",ad:"RTC 与备份域供电"},
+{n:7,nm:"PC13",ty:"I/O FT",cat:"GPIO",ds:"GPIO（受电源开关限制）",ad:"RTC_OUT / RTC_TAMP1 / RTC_TS",no:"驱动≤3mA，速度≤2MHz"},
+{n:8,nm:"PC14",ty:"I/O FT",cat:"GPIO",ds:"GPIO / OSC32_IN",ad:"LSE 32.768kHz 晶振输入",no:"不用 LSE 可作 GPIO，限 3mA"},
+{n:9,nm:"PC15",ty:"I/O FT",cat:"GPIO",ds:"GPIO / OSC32_OUT",ad:"LSE 32.768kHz 晶振输出",no:"不用 LSE 可作 GPIO，限 3mA"},
+{n:10,nm:"VSS",ty:"S",cat:"PWR",ds:"数字地"},
+{n:11,nm:"VDD",ty:"S",cat:"PWR",ds:"数字电源 3.3V"},
+{n:12,nm:"PH0",ty:"I/O FT",cat:"SPEC",ds:"OSC_IN",ad:"HSE 高速晶振输入（4–26MHz）",no:"兼作 PH0-OSC_IN"},
+{n:13,nm:"PH1",ty:"I/O FT",cat:"SPEC",ds:"OSC_OUT",ad:"HSE 高速晶振输出",no:"兼作 PH1-OSC_OUT"},
+{n:14,nm:"NRST",ty:"I",cat:"SPEC",ds:"复位（低有效，内置上拉）",no:"建议外接 100nF 到地"},
+{n:15,nm:"PC0",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{USB:["OTG_HS_ULPI_STP"]},ad:"ADC123_IN10"},
+{n:16,nm:"PC1",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{ETH:["ETH_MDC"]},ad:"ADC123_IN11"},
+{n:17,nm:"PC2",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{SPI:["SPI2_MISO / I2S2ext_SD"],USB:["OTG_HS_ULPI_DIR"],ETH:["ETH_MII_TXD2"]},ad:"ADC123_IN12"},
+{n:18,nm:"PC3",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{SPI:["SPI2_MOSI / I2S2_SD"],USB:["OTG_HS_ULPI_NXT"],ETH:["ETH_MII_TX_CLK"]},ad:"ADC123_IN13"},
+{n:19,nm:"VDD",ty:"S",cat:"PWR",ds:"数字电源 3.3V"},
+{n:20,nm:"VSSA",ty:"S",cat:"PWR",ds:"模拟地（ADC 参考地）"},
+{n:21,nm:"VREF+",ty:"S",cat:"SPEC",ds:"ADC 参考电压正（接 VDDA）",no:"LQFP100 无 VREF-（内部接 VSSA）"},
+{n:22,nm:"VDDA",ty:"S",cat:"PWR",ds:"模拟电源 3.3V"},
+{n:23,nm:"PA0",ty:"I/O FT",cat:"GPIO",ds:"GPIO / WKUP（唤醒）",af:{TIM:["TIM2_CH1_ETR","TIM5_CH1","TIM8_ETR"],UART:["USART2_CTS","UART4_TX"],ETH:["ETH_MII_CRS"]},ad:"ADC1_IN0 · WKUP"},
+{n:24,nm:"PA1",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM2_CH2","TIM5_CH2"],UART:["USART2_RTS","UART4_RX"],ETH:["ETH_MII_RX_CLK / RMII_REF_CLK"]},ad:"ADC1_IN1"},
+{n:25,nm:"PA2",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM2_CH3","TIM5_CH3","TIM9_CH1"],UART:["USART2_TX"],ETH:["ETH_MDIO"]},ad:"ADC1_IN2"},
+{n:26,nm:"PA3",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM2_CH4","TIM5_CH4","TIM9_CH2"],UART:["USART2_RX"],USB:["OTG_HS_ULPI_D0"],ETH:["ETH_MII_COL"]},ad:"ADC1_IN3"},
+{n:27,nm:"VSS",ty:"S",cat:"PWR",ds:"数字地"},
+{n:28,nm:"VDD",ty:"S",cat:"PWR",ds:"数字电源 3.3V"},
+{n:29,nm:"PA4",ty:"I/O",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{SPI:["SPI1_NSS","SPI3_NSS / I2S3_WS"],UART:["USART2_CK"],USB:["OTG_HS_SOF"],DCMI:["DCMI_HSYNC"]},ad:"DAC1_OUT · ADC1_IN4",no:"模拟脚（TTa）"},
+{n:30,nm:"PA5",ty:"I/O",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM2_CH1_ETR","TIM8_CH1N"],SPI:["SPI1_SCK"],USB:["OTG_HS_ULPI_CK"]},ad:"DAC2_OUT · ADC1_IN5",no:"模拟脚（TTa）"},
+{n:31,nm:"PA6",ty:"I/O",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_BKIN","TIM3_CH1","TIM8_BKIN","TIM13_CH1"],SPI:["SPI1_MISO"],DCMI:["DCMI_PIXCLK"]},ad:"ADC1_IN6",no:"模拟脚（TTa）"},
+{n:32,nm:"PA7",ty:"I/O",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_CH1N","TIM3_CH2","TIM8_CH1N","TIM14_CH1"],SPI:["SPI1_MOSI"],ETH:["ETH_MII_RX_DV / RMII_CRS_DV"]},ad:"ADC1_IN7",no:"模拟脚（TTa）"},
+{n:33,nm:"PC4",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{ETH:["ETH_MII_RXD0 / RMII_RXD0"]},ad:"ADC12_IN14"},
+{n:34,nm:"PC5",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{ETH:["ETH_MII_RXD1 / RMII_RXD1"]},ad:"ADC12_IN15"},
+{n:35,nm:"PB0",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_CH2N","TIM3_CH3","TIM8_CH2N"],USB:["OTG_HS_ULPI_D1"],ETH:["ETH_MII_RXD2"]},ad:"ADC12_IN8"},
+{n:36,nm:"PB1",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_CH3N","TIM3_CH4","TIM8_CH3N"],USB:["OTG_HS_ULPI_D2"],ETH:["ETH_MII_RXD3"]},ad:"ADC12_IN9"},
+{n:37,nm:"PB2",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",ad:"BOOT1（配合 BOOT0 选择启动模式）",no:"默认无 AF 复用"},
+{n:38,nm:"PE7",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_ETR"],FSMC:["FSMC_D4"]}},
+{n:39,nm:"PE8",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_CH1N"],FSMC:["FSMC_D5"]}},
+{n:40,nm:"PE9",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_CH1"],FSMC:["FSMC_D6"]}},
+{n:41,nm:"PE10",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_CH2N"],FSMC:["FSMC_D7"]}},
+{n:42,nm:"PE11",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_CH2"],FSMC:["FSMC_D8"]}},
+{n:43,nm:"PE12",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_CH3N"],FSMC:["FSMC_D9"]}},
+{n:44,nm:"PE13",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_CH3"],FSMC:["FSMC_D10"]}},
+{n:45,nm:"PE14",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_CH4"],FSMC:["FSMC_D11"]}},
+{n:46,nm:"PE15",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_BKIN"],FSMC:["FSMC_D12"]}},
+{n:47,nm:"PB10",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM2_CH3"],I2C:["I2C2_SCL"],SPI:["SPI2_SCK / I2S2_CK"],UART:["USART3_TX"],USB:["OTG_HS_ULPI_D3"],ETH:["ETH_MII_RX_ER"]}},
+{n:48,nm:"PB11",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM2_CH4"],I2C:["I2C2_SDA"],UART:["USART3_RX"],USB:["OTG_HS_ULPI_D4"],ETH:["ETH_MII_TX_EN / RMII_TX_EN"]}},
+{n:49,nm:"VCAP_1",ty:"S",cat:"SPEC",ds:"内核稳压器滤波电容",no:"必须接 2.2µF 到 GND，勿接电源"},
+{n:50,nm:"VDD",ty:"S",cat:"PWR",ds:"数字电源 3.3V"},
+{n:51,nm:"PB12",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_BKIN"],I2C:["I2C2_SMBA"],SPI:["SPI2_NSS / I2S2_WS"],UART:["USART3_CK"],CAN:["CAN2_RX"],USB:["OTG_HS_ULPI_D5","OTG_HS_ID"],ETH:["ETH_MII_TXD0 / RMII_TXD0"]}},
+{n:52,nm:"PB13",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_CH1N"],SPI:["SPI2_SCK / I2S2_CK"],UART:["USART3_CTS"],CAN:["CAN2_TX"],USB:["OTG_HS_ULPI_D6"],ETH:["ETH_MII_TXD1 / RMII_TXD1"]},ad:"OTG_HS_VBUS"},
+{n:53,nm:"PB14",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_CH2N","TIM8_CH2N","TIM12_CH1"],SPI:["SPI2_MISO / I2S2ext_SD"],UART:["USART3_RTS"]},ad:"OTG_HS_DM",no:"USB HS 数据线"},
+{n:54,nm:"PB15",ty:"I/O FT",cat:"GPIO",ds:"GPIO / RTC_REFIN",af:{TIM:["TIM1_CH3N","TIM8_CH3N","TIM12_CH2"],SPI:["SPI2_MOSI / I2S2_SD"]},ad:"OTG_HS_DP",no:"USB HS 数据线"},
+{n:55,nm:"PD8",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{UART:["USART3_TX"],FSMC:["FSMC_D13"]}},
+{n:56,nm:"PD9",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{UART:["USART3_RX"],FSMC:["FSMC_D14"]}},
+{n:57,nm:"PD10",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{UART:["USART3_CK"],FSMC:["FSMC_D15"]}},
+{n:58,nm:"PD11",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{UART:["USART3_CTS"],FSMC:["FSMC_A16"]}},
+{n:59,nm:"PD12",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM4_CH1"],UART:["USART3_RTS"],FSMC:["FSMC_A17"]}},
+{n:60,nm:"PD13",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM4_CH2"],FSMC:["FSMC_A18"]}},
+{n:61,nm:"PD14",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM4_CH3"],FSMC:["FSMC_D0"]}},
+{n:62,nm:"PD15",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM4_CH4"],FSMC:["FSMC_D1"]}},
+{n:63,nm:"PC6",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM3_CH1","TIM8_CH1"],SPI:["I2S2_MCK"],UART:["USART6_TX"],SDIO:["SDIO_D6"],DCMI:["DCMI_D0"]}},
+{n:64,nm:"PC7",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM3_CH2","TIM8_CH2"],SPI:["I2S3_MCK"],UART:["USART6_RX"],SDIO:["SDIO_D7"],DCMI:["DCMI_D1"]}},
+{n:65,nm:"PC8",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM3_CH3","TIM8_CH3"],UART:["USART6_CK"],SDIO:["SDIO_D0"],DCMI:["DCMI_D2"]}},
+{n:66,nm:"PC9",ty:"I/O FT",cat:"GPIO",ds:"GPIO / MCO2（时钟输出）",af:{TIM:["TIM3_CH4","TIM8_CH4"],I2C:["I2C3_SDA"],SPI:["I2S_CKIN"],SDIO:["SDIO_D1"],DCMI:["DCMI_D3"]}},
+{n:67,nm:"PA8",ty:"I/O FT",cat:"GPIO",ds:"GPIO / MCO1（时钟输出）",af:{TIM:["TIM1_CH1"],I2C:["I2C3_SCL"],UART:["USART1_CK"],USB:["OTG_FS_SOF"]}},
+{n:68,nm:"PA9",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_CH2"],I2C:["I2C3_SMBA"],UART:["USART1_TX"],DCMI:["DCMI_D0"]},ad:"OTG_FS_VBUS",no:"USB FS VBUS 检测"},
+{n:69,nm:"PA10",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_CH3"],UART:["USART1_RX"],DCMI:["DCMI_D1"]},ad:"OTG_FS_ID",no:"USB FS ID"},
+{n:70,nm:"PA11",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_CH4"],UART:["USART1_CTS"],CAN:["CAN1_RX"]},ad:"OTG_FS_DM",no:"USB FS 数据负"},
+{n:71,nm:"PA12",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM1_ETR"],UART:["USART1_RTS"],CAN:["CAN1_TX"]},ad:"OTG_FS_DP",no:"USB FS 数据正"},
+{n:72,nm:"PA13",ty:"I/O FT",cat:"DBG",ds:"JTMS-SWDIO",af:{DBG:["JTMS / SWDIO"]},no:"SWD 数据线，复位默认"},
+{n:73,nm:"VCAP_2",ty:"S",cat:"SPEC",ds:"内核稳压器滤波电容",no:"必须接 2.2µF 到 GND，勿接电源"},
+{n:74,nm:"VSS",ty:"S",cat:"PWR",ds:"数字地"},
+{n:75,nm:"VDD",ty:"S",cat:"PWR",ds:"数字电源 3.3V"},
+{n:76,nm:"PA14",ty:"I/O FT",cat:"DBG",ds:"JTCK-SWCLK",af:{DBG:["JTCK / SWCLK"]},no:"SWD 时钟，复位默认"},
+{n:77,nm:"PA15",ty:"I/O FT",cat:"DBG",ds:"JTDI（复位后 JTAG 占用）",af:{DBG:["JTDI"],TIM:["TIM2_CH1_ETR"],SPI:["SPI1_NSS","SPI3_NSS / I2S3_WS"]},no:"关 JTAG 后可作 GPIO"},
+{n:78,nm:"PC10",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{SPI:["SPI3_SCK / I2S3_CK"],UART:["USART3_TX","UART4_TX"],SDIO:["SDIO_D2"],DCMI:["DCMI_D8"]}},
+{n:79,nm:"PC11",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{SPI:["SPI3_MISO / I2S3ext_SD"],UART:["USART3_RX","UART4_RX"],SDIO:["SDIO_D3"],DCMI:["DCMI_D4"]}},
+{n:80,nm:"PC12",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{SPI:["SPI3_MOSI / I2S3_SD"],UART:["USART3_CK","UART5_TX"],SDIO:["SDIO_CK"],DCMI:["DCMI_D9"]}},
+{n:81,nm:"PD0",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{CAN:["CAN1_RX"],FSMC:["FSMC_D2"]}},
+{n:82,nm:"PD1",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{CAN:["CAN1_TX"],FSMC:["FSMC_D3"]}},
+{n:83,nm:"PD2",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM3_ETR"],UART:["UART5_RX"],SDIO:["SDIO_CMD"],DCMI:["DCMI_D11"]}},
+{n:84,nm:"PD3",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{UART:["USART2_CTS"],FSMC:["FSMC_CLK"]}},
+{n:85,nm:"PD4",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{UART:["USART2_RTS"],FSMC:["FSMC_NOE"]}},
+{n:86,nm:"PD5",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{UART:["USART2_TX"],FSMC:["FSMC_NWE"]}},
+{n:87,nm:"PD6",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{UART:["USART2_RX"],FSMC:["FSMC_NWAIT"]}},
+{n:88,nm:"PD7",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{UART:["USART2_CK"],FSMC:["FSMC_NE1 / NCE2"]}},
+{n:89,nm:"PB3",ty:"I/O FT",cat:"DBG",ds:"JTDO / TRACESWO（复位后 JTAG 占用）",af:{DBG:["JTDO / TRACESWO"],TIM:["TIM2_CH2"],SPI:["SPI1_SCK","SPI3_SCK / I2S3_CK"]},no:"关 JTAG 后可作 GPIO"},
+{n:90,nm:"PB4",ty:"I/O FT",cat:"DBG",ds:"NJTRST（复位后 JTAG 占用）",af:{DBG:["NJTRST"],TIM:["TIM3_CH1"],SPI:["SPI1_MISO","SPI3_MISO / I2S3ext_SD"]},no:"关 JTAG 后可作 GPIO"},
+{n:91,nm:"PB5",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM3_CH2"],I2C:["I2C1_SMBA"],SPI:["SPI1_MOSI","SPI3_MOSI / I2S3_SD"],CAN:["CAN2_RX"],USB:["OTG_HS_ULPI_D7"],ETH:["ETH_PPS_OUT"],DCMI:["DCMI_D10"]}},
+{n:92,nm:"PB6",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM4_CH1"],I2C:["I2C1_SCL"],UART:["USART1_TX"],CAN:["CAN2_TX"],DCMI:["DCMI_D5"]}},
+{n:93,nm:"PB7",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM4_CH2"],I2C:["I2C1_SDA"],UART:["USART1_RX"],FSMC:["FSMC_NL"],DCMI:["DCMI_VSYNC"]}},
+{n:94,nm:"BOOT0",ty:"I",cat:"SPEC",ds:"启动模式选择（内置弱下拉）",no:"BOOT0=0→Flash；=1 时由 BOOT1(PB2) 选系统存储器/SRAM。需外接 10k 下拉"},
+{n:95,nm:"PB8",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM4_CH3","TIM10_CH1"],I2C:["I2C1_SCL"],CAN:["CAN1_RX"],ETH:["ETH_MII_TXD3"],SDIO:["SDIO_D4"],DCMI:["DCMI_D6"]}},
+{n:96,nm:"PB9",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM4_CH4","TIM11_CH1"],I2C:["I2C1_SDA"],SPI:["SPI2_NSS / I2S2_WS"],CAN:["CAN1_TX"],SDIO:["SDIO_D5"],DCMI:["DCMI_D7"]}},
+{n:97,nm:"PE0",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{TIM:["TIM4_ETR"],FSMC:["FSMC_NBL0"],DCMI:["DCMI_D2"]}},
+{n:98,nm:"PE1",ty:"I/O FT",cat:"GPIO",ds:"GPIO（复位后浮空输入）",af:{FSMC:["FSMC_NBL1"],DCMI:["DCMI_D3"]}},
+{n:99,nm:"VSS",ty:"S",cat:"PWR",ds:"数字地"},
+{n:100,nm:"VDD",ty:"S",cat:"PWR",ds:"数字电源 3.3V"},
+];
+
+const PINS_F103 = [{"n":1,"nm":"VBAT","ty":"S","cat":"SPEC","ds":"备份电源（接电池或 VDD）","ad":"RTC 与备份寄存器供电","no":"不接电池时接 VDD"},{"n":2,"nm":"PC13","ty":"I/O","cat":"GPIO","ds":"GPIO / TAMPER-RTC","ad":"RTC 防篡改输入 / RTC_OUT（重映射）","no":"备份域供电，输出 ≤3mA、≤2MHz"},{"n":3,"nm":"PC14","ty":"I/O","cat":"SPEC","ds":"OSC32_IN（LSE 输入）","ad":"32.768kHz 晶振输入 · 兼作 PC14","no":"不用 LSE 时可作 GPIO，≤3mA"},{"n":4,"nm":"PC15","ty":"I/O","cat":"SPEC","ds":"OSC32_OUT（LSE 输出）","ad":"32.768kHz 晶振输出 · 兼作 PC15","no":"不用 LSE 时可作 GPIO，≤3mA"},{"n":5,"nm":"PD0","ty":"I","cat":"SPEC","ds":"OSC_IN（HSE 输入）","ad":"4–16MHz 晶振输入 · 兼作 PD0","no":"不用外部晶振时可作 PD0（需重映射）"},{"n":6,"nm":"PD1","ty":"O","cat":"SPEC","ds":"OSC_OUT（HSE 输出）","ad":"4–16MHz 晶振输出 · 兼作 PD1","no":"不用外部晶振时可作 PD1（需重映射）"},{"n":7,"nm":"NRST","ty":"I/O","cat":"SPEC","ds":"复位（低有效，内置上拉）","no":"建议外接 100nF 到地"},{"n":8,"nm":"VSSA","ty":"S","cat":"PWR","ds":"模拟地（ADC 参考地）"},{"n":9,"nm":"VDDA","ty":"S","cat":"PWR","ds":"模拟电源 2.0–3.6V"},{"n":10,"nm":"PA0","ty":"I/O","cat":"GPIO","ds":"GPIO / WKUP（唤醒）","af":{"TIM":["TIM2_CH1_ETR"],"UART":["USART2_CTS"],"SYS":["WKUP"]},"ad":"ADC12_IN0","no":"ADC 输入脚，非 5V 容忍"},{"n":11,"nm":"PA1","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"TIM":["TIM2_CH2"],"UART":["USART2_RTS"]},"ad":"ADC12_IN1","no":"ADC 输入脚，非 5V 容忍"},{"n":12,"nm":"PA2","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"TIM":["TIM2_CH3"],"UART":["USART2_TX"]},"ad":"ADC12_IN2","no":"ADC 输入脚，非 5V 容忍"},{"n":13,"nm":"PA3","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"TIM":["TIM2_CH4"],"UART":["USART2_RX"]},"ad":"ADC12_IN3","no":"ADC 输入脚，非 5V 容忍"},{"n":14,"nm":"PA4","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"SPI":["SPI1_NSS"],"UART":["USART2_CK"]},"ad":"ADC12_IN4","no":"模拟脚（TTa），非 5V 容忍"},{"n":15,"nm":"PA5","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"SPI":["SPI1_SCK"]},"ad":"ADC12_IN5","no":"模拟脚（TTa），非 5V 容忍"},{"n":16,"nm":"PA6","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"SPI":["SPI1_MISO"],"TIM":["TIM3_CH1"]},"ad":"ADC12_IN6","no":"模拟脚（TTa），非 5V 容忍"},{"n":17,"nm":"PA7","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"SPI":["SPI1_MOSI"],"TIM":["TIM3_CH2"]},"ad":"ADC12_IN7","no":"模拟脚（TTa），非 5V 容忍"},{"n":18,"nm":"PB0","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"TIM":["TIM3_CH3"]},"ad":"ADC12_IN8","no":"ADC 输入脚，非 5V 容忍"},{"n":19,"nm":"PB1","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"TIM":["TIM3_CH4"]},"ad":"ADC12_IN9","no":"ADC 输入脚，非 5V 容忍"},{"n":20,"nm":"PB2","ty":"I/O FT","cat":"GPIO","ds":"BOOT1（启动配置）","no":"复位时采样；启动后作普通 GPIO"},{"n":21,"nm":"PB10","ty":"I/O FT","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"I2C":["I2C2_SCL"],"UART":["USART3_TX"],"TIM":["TIM2_CH3（重映射）"]}},{"n":22,"nm":"PB11","ty":"I/O FT","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"I2C":["I2C2_SDA"],"UART":["USART3_RX"],"TIM":["TIM2_CH4（重映射）"]}},{"n":23,"nm":"VSS_1","ty":"S","cat":"PWR","ds":"数字地"},{"n":24,"nm":"VDD_1","ty":"S","cat":"PWR","ds":"数字电源 2.0–3.6V"},{"n":25,"nm":"PB12","ty":"I/O FT","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"SPI":["SPI2_NSS"],"I2C":["I2C2_SMBA"],"UART":["USART3_CK"],"TIM":["TIM1_BKIN"]}},{"n":26,"nm":"PB13","ty":"I/O FT","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"SPI":["SPI2_SCK"],"UART":["USART3_CTS"],"TIM":["TIM1_CH1N"]}},{"n":27,"nm":"PB14","ty":"I/O FT","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"SPI":["SPI2_MISO"],"UART":["USART3_RTS"],"TIM":["TIM1_CH2N"]}},{"n":28,"nm":"PB15","ty":"I/O FT","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"SPI":["SPI2_MOSI"],"TIM":["TIM1_CH3N"]}},{"n":29,"nm":"PA8","ty":"I/O FT","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"UART":["USART1_CK"],"TIM":["TIM1_CH1"],"SYS":["MCO"]}},{"n":30,"nm":"PA9","ty":"I/O FT","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"UART":["USART1_TX"],"TIM":["TIM1_CH2"]}},{"n":31,"nm":"PA10","ty":"I/O FT","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"UART":["USART1_RX"],"TIM":["TIM1_CH3"]}},{"n":32,"nm":"PA11","ty":"I/O FT","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"UART":["USART1_CTS"],"CAN":["CAN_RX"],"USB":["USB_DM"],"TIM":["TIM1_CH4"]}},{"n":33,"nm":"PA12","ty":"I/O FT","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"UART":["USART1_RTS"],"CAN":["CAN_TX"],"USB":["USB_DP"],"TIM":["TIM1_ETR"]}},{"n":34,"nm":"PA13","ty":"I/O FT","cat":"DBG","ds":"JTMS / SWDIO（调试数据）","af":{"DBG":["JTMS/SWDIO"]},"no":"SWD 调试口，默认占用"},{"n":35,"nm":"VSS_2","ty":"S","cat":"PWR","ds":"数字地"},{"n":36,"nm":"VDD_2","ty":"S","cat":"PWR","ds":"数字电源 2.0–3.6V"},{"n":37,"nm":"PA14","ty":"I/O FT","cat":"DBG","ds":"JTCK / SWCLK（调试时钟）","af":{"DBG":["JTCK/SWCLK"]},"no":"SWD 调试口，默认占用"},{"n":38,"nm":"PA15","ty":"I/O FT","cat":"DBG","ds":"JTDI（默认调试）","af":{"DBG":["JTDI"],"SPI":["SPI1_NSS（重映射）"],"TIM":["TIM2_CH1_ETR（重映射）"]},"no":"关闭 JTAG 后可释放为 GPIO"},{"n":39,"nm":"PB3","ty":"I/O FT","cat":"DBG","ds":"JTDO / TRACESWO（默认调试）","af":{"DBG":["JTDO/TRACESWO"],"TIM":["TIM2_CH2（重映射）"],"SPI":["SPI1_SCK（重映射）"]},"no":"关闭 JTAG 后可释放为 GPIO"},{"n":40,"nm":"PB4","ty":"I/O FT","cat":"DBG","ds":"JNTRST（默认调试）","af":{"DBG":["JNTRST"],"TIM":["TIM3_CH1（重映射）"],"SPI":["SPI1_MISO（重映射）"]},"no":"关闭 JTAG 后可释放为 GPIO"},{"n":41,"nm":"PB5","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"I2C":["I2C1_SMBA"],"TIM":["TIM3_CH2（重映射）"],"SPI":["SPI1_MOSI（重映射）"]},"no":"非 5V 容忍"},{"n":42,"nm":"PB6","ty":"I/O FT","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"I2C":["I2C1_SCL"],"TIM":["TIM4_CH1"]},"no":"USART1_TX 需重映射"},{"n":43,"nm":"PB7","ty":"I/O FT","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"I2C":["I2C1_SDA"],"TIM":["TIM4_CH2"]},"no":"USART1_RX 需重映射"},{"n":44,"nm":"BOOT0","ty":"I","cat":"SPEC","ds":"启动模式选择（BOOT0）","no":"默认下拉，从 Flash 启动"},{"n":45,"nm":"PB8","ty":"I/O FT","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"TIM":["TIM4_CH3"],"I2C":["I2C1_SCL（重映射）"],"CAN":["CAN_RX（重映射）"]}},{"n":46,"nm":"PB9","ty":"I/O FT","cat":"GPIO","ds":"GPIO（复位后浮空输入）","af":{"TIM":["TIM4_CH4"],"I2C":["I2C1_SDA（重映射）"],"CAN":["CAN_TX（重映射）"]}},{"n":47,"nm":"VSS_3","ty":"S","cat":"PWR","ds":"数字地"},{"n":48,"nm":"VDD_3","ty":"S","cat":"PWR","ds":"数字电源 2.0–3.6V"}];
+
+const PINS_MSPM0 = [{"n":1,"nm":"PB13","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART3_RX"],"TIM":["TIMA0_C3","TIMG12_C0","TIMA0_C1N"]}},{"n":2,"nm":"PB14","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"SPI":["SPI1_CS3","SPI1_POCI","SPI0_CS3"],"TIM":["TIMG12_C1","TIMG8_IDX","TIMA0_C0"]}},{"n":3,"nm":"PB15","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART2_TX","UART3_CTS"],"SPI":["SPI1_PICO"],"TIM":["TIMG8_C0","TIMG7_C0"]}},{"n":4,"nm":"PB16","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART2_RX","UART3_RTS"],"SPI":["SPI1_SCK"],"TIM":["TIMG8_C1","TIMG7_C1"]}},{"n":5,"nm":"PA12","ty":"I/O HS","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART3_CTS"],"SPI":["SPI0_SCK"],"TIM":["TIMG0_C0","TIMA0_C3"],"CAN":["CAN_TX"],"SYS":["FCC_IN"]}},{"n":6,"nm":"PA13","ty":"I/O HS","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART3_RTS","UART3_RX"],"SPI":["SPI0_POCI"],"TIM":["TIMG0_C1","TIMA0_C3N"],"CAN":["CAN_RX"]},"ad":"COMP0_IN2-"},{"n":7,"nm":"PA14","ty":"I/O HS","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART0_CTS","UART3_TX"],"SPI":["SPI0_PICO"],"TIM":["TIMG12_C0"],"SYS":["CLK_OUT"]},"ad":"COMP0_IN2+ · A0_12"},{"n":8,"nm":"PA15","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART0_RTS"],"SPI":["SPI1_CS2"],"I2C":["I2C1_SCL"],"TIM":["TIMA1_C0","TIMG8_IDX","TIMA1_C0N","TIMA0_C2"]},"ad":"A1_0 · DAC_OUT · OPA0_IN2+ · OPA1_IN2+ · COMP0_IN3+ · COMP1_IN3+"},{"n":9,"nm":"PA16","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"COMP":["COMP2_OUT"],"SPI":["SPI1_POCI"],"I2C":["I2C1_SDA"],"TIM":["TIMA1_C1","TIMA1_C1N","TIMA0_C2N"],"SYS":["FCC_IN"]},"ad":"A1_1 · OPA1_OUT"},{"n":10,"nm":"PA17","ty":"I/O WK","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART1_TX"],"SPI":["SPI1_SCK"],"I2C":["I2C1_SCL"],"TIM":["TIMA0_C3","TIMG7_C0","TIMA1_C0"]},"ad":"A1_2 · OPA1_IN1- · COMP0_IN1-","no":"可从 SHUTDOWN 唤醒"},{"n":11,"nm":"PA18","ty":"I/O WK","cat":"GPIO","ds":"GPIO / BSL_Invoke","af":{"UART":["UART1_RX"],"SPI":["SPI1_PICO"],"I2C":["I2C1_SDA"],"TIM":["TIMA0_C3N","TIMG7_C1","TIMA1_C1"]},"ad":"A1_3 · OPA1_IN1+ · COMP0_IN1+ · GPAMP_IN-","no":"BSL 调用输入；可从 SHUTDOWN 唤醒"},{"n":12,"nm":"PA19","ty":"I/O HS","cat":"DBG","ds":"SWDIO（默认调试数据）","af":{"DBG":["SWDIO"]},"no":"SWD 调试口"},{"n":13,"nm":"PA20","ty":"I/O","cat":"DBG","ds":"SWCLK（默认调试时钟）","af":{"DBG":["SWCLK"]},"no":"SWD 调试口"},{"n":14,"nm":"PB17","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART2_TX"],"SPI":["SPI0_PICO","SPI1_CS1"],"TIM":["TIMA1_C0","TIMA0_C2"]},"ad":"A1_4 · COMP1_IN2-"},{"n":15,"nm":"PB18","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART2_RX"],"SPI":["SPI0_SCK","SPI1_CS2"],"TIM":["TIMA1_C1","TIMA0_C2N"]},"ad":"A1_5 · COMP1_IN2+"},{"n":16,"nm":"PB19","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"COMP":["COMP2_OUT"],"SPI":["SPI0_POCI"],"TIM":["TIMG8_C1","TIMG7_C1"],"UART":["UART0_CTS"]},"ad":"A1_6 · COMP2_IN1+ · OPA1_IN0+"},{"n":17,"nm":"PA21","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART2_TX","UART1_CTS"],"TIM":["TIMG8_C0","TIMA0_C0","TIMG6_C0"]},"ad":"A1_7 · COMP2_IN1- · VREF-"},{"n":18,"nm":"PA22","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART2_RX","UART1_RTS"],"TIM":["TIMG8_C1","TIMA0_C1","TIMA0_C0N","TIMG6_C1"],"SYS":["CLK_OUT"]},"ad":"A0_7 · GPAMP_OUT · OPA0_OUT"},{"n":19,"nm":"PB20","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"SPI":["SPI0_CS2","SPI1_CS0"],"TIM":["TIMA0_C2","TIMG12_C0","TIMA_FAL1","TIMA0_C1","TIMA1_C1N"]},"ad":"A0_6 · OPA1_IN0-"},{"n":20,"nm":"PB21","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"SPI":["SPI1_POCI"],"TIM":["TIMG8_C0"]},"ad":"COMP2_IN0+"},{"n":21,"nm":"PB22","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"SPI":["SPI1_PICO"],"TIM":["TIMG8_C1"]},"ad":"COMP2_IN0-"},{"n":22,"nm":"PB23","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"SPI":["SPI1_SCK"],"COMP":["COMP0_OUT"],"TIM":["TIMA_FAL0"]}},{"n":23,"nm":"PB24","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"SPI":["SPI0_CS3","SPI0_CS1"],"TIM":["TIMA0_C3","TIMG12_C1","TIMA0_C1N","TIMA1_C0N"]},"ad":"A0_5 · COMP1_IN1+"},{"n":24,"nm":"PA23","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART2_TX","UART3_CTS"],"SPI":["SPI0_CS3"],"TIM":["TIMA0_C3","TIMG0_C0","TIMG7_C0","TIMG8_C0"]},"ad":"COMP1_IN1- · VREF+"},{"n":25,"nm":"PA24","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART2_RX","UART3_RTS"],"SPI":["SPI0_CS2"],"TIM":["TIMA0_C3N","TIMG0_C1","TIMG7_C1","TIMA1_C1"]},"ad":"A0_3 · OPA0_IN1-"},{"n":26,"nm":"PA25","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART3_RX"],"SPI":["SPI1_CS3"],"TIM":["TIMG12_C1","TIMA0_C3","TIMA0_C1N"]},"ad":"A0_2 · OPA0_IN1+"},{"n":27,"nm":"PB25","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART0_CTS"],"SPI":["SPI0_CS0"],"TIM":["TIMA_FAL2"]},"ad":"A0_4"},{"n":28,"nm":"PB26","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART0_RTS"],"SPI":["SPI0_CS1"],"TIM":["TIMA0_C3","TIMG6_C0","TIMA1_C0"]},"ad":"COMP1_IN0+"},{"n":29,"nm":"PB27","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"COMP":["COMP2_OUT"],"SPI":["SPI1_CS1"],"TIM":["TIMA0_C3N","TIMG6_C1","TIMA1_C1"]},"ad":"COMP1_IN0-"},{"n":30,"nm":"PA26","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART3_TX"],"SPI":["SPI1_CS0"],"TIM":["TIMG8_C0","TIMA_FAL0","TIMG7_C0"],"CAN":["CAN_TX"]},"ad":"A0_1 · COMP0_IN0+ · OPA0_IN0+ · GPAMP_IN+"},{"n":31,"nm":"PA27","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"SYS":["RTC_OUT"],"SPI":["SPI1_CS1"],"TIM":["TIMG8_C1","TIMA_FAL2","TIMG7_C1"],"CAN":["CAN_RX"]},"ad":"A0_0 · COMP0_IN0- · OPA0_IN0-"},{"n":32,"nm":"VCORE","ty":"S","cat":"PWR","ds":"内核电压输出（VCORE）","no":"外接 470nF 到 VSS，勿外接负载"},{"n":33,"nm":"PA0","ty":"I/O OD 5V","cat":"GPIO","ds":"GPIO / 默认 BSL I2C_SDA","af":{"UART":["UART0_TX"],"I2C":["I2C0_SDA"],"TIM":["TIMA0_C0","TIMA_FAL1","TIMG8_C1"],"SYS":["FCC_IN"]},"no":"BSL 默认 I2C 数据脚；5V 容限开漏；可从 SHUTDOWN 唤醒"},{"n":34,"nm":"PA1","ty":"I/O OD 5V","cat":"GPIO","ds":"GPIO / 默认 BSL I2C_SCL","af":{"UART":["UART0_RX"],"I2C":["I2C0_SCL"],"TIM":["TIMA0_C1","TIMA_FAL2","TIMG8_IDX","TIMG8_C0"]},"no":"BSL 默认 I2C 时钟脚；5V 容限开漏；可从 SHUTDOWN 唤醒"},{"n":35,"nm":"PA28","ty":"I/O HD","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART0_TX"],"I2C":["I2C0_SDA"],"TIM":["TIMA0_C3","TIMA_FAL0","TIMG7_C0","TIMA1_C0"]}},{"n":36,"nm":"PA29","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"I2C":["I2C1_SCL"],"UART":["UART2_RTS"],"TIM":["TIMG8_C0","TIMG6_C0"]}},{"n":37,"nm":"PA30","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"I2C":["I2C1_SDA"],"UART":["UART2_CTS"],"TIM":["TIMG8_C1","TIMG6_C1"]}},{"n":38,"nm":"NRST","ty":"R","cat":"SPEC","ds":"复位（低有效，内部上拉）","no":"可外接小电容滤波"},{"n":39,"nm":"PA31","ty":"I/O HD","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART0_RX"],"I2C":["I2C0_SCL"],"TIM":["TIMA0_C3N","TIMG12_C1","TIMG7_C1","TIMA1_C1"],"SYS":["CLK_OUT"]}},{"n":40,"nm":"VDD","ty":"S","cat":"PWR","ds":"数字电源 1.62–3.6V（典型 3.3V）","no":"就近 10µF + 100nF 去耦"},{"n":41,"nm":"VSS","ty":"S","cat":"PWR","ds":"数字地"},{"n":42,"nm":"PA2","ty":"I/O","cat":"GPIO","ds":"GPIO / ROSC（振荡器校准电阻）","af":{"TIM":["TIMG8_C1","TIMG7_C1"],"SPI":["SPI0_CS0","SPI1_CS0"]},"ad":"ROSC"},{"n":43,"nm":"PA3","ty":"I/O","cat":"GPIO","ds":"GPIO / LFXIN（低频晶振输入）","af":{"TIM":["TIMG8_C0","TIMA0_C2","TIMG7_C0","TIMA0_C1"],"SPI":["SPI0_CS1"],"UART":["UART2_CTS"],"COMP":["COMP1_OUT"],"I2C":["I2C1_SDA"]},"ad":"LFXIN"},{"n":44,"nm":"PA4","ty":"I/O","cat":"GPIO","ds":"GPIO / LFXOUT（低频晶振输出）","af":{"TIM":["TIMG8_C1","TIMA0_C3","TIMG7_C1","TIMA0_C1N"],"SPI":["SPI0_POCI"],"UART":["UART2_RTS"],"SYS":["LFCLK_IN"],"I2C":["I2C1_SCL"]},"ad":"LFXOUT"},{"n":45,"nm":"PA5","ty":"I/O","cat":"GPIO","ds":"GPIO / HFXIN（高频晶振输入）","af":{"TIM":["TIMG8_C0","TIMA_FAL1","TIMG0_C0","TIMG6_C0"],"SPI":["SPI0_PICO"],"SYS":["FCC_IN"]},"ad":"HFXIN"},{"n":46,"nm":"PA6","ty":"I/O","cat":"GPIO","ds":"GPIO / HFXOUT（高频晶振输出）","af":{"TIM":["TIMG8_C1","TIMA_FAL0","TIMG0_C1","TIMG6_C1","TIMA0_C2N"],"SPI":["SPI0_SCK"],"SYS":["HFCLK_IN"]},"ad":"HFXOUT"},{"n":47,"nm":"PB0","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART0_TX"],"SPI":["SPI1_CS2"],"TIM":["TIMA1_C0","TIMA0_C2"]}},{"n":48,"nm":"PB1","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART0_RX"],"SPI":["SPI1_CS3"],"TIM":["TIMA1_C1","TIMA0_C2N"]}},{"n":49,"nm":"PA7","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"COMP":["COMP0_OUT"],"SYS":["CLK_OUT"],"TIM":["TIMG8_C0","TIMA0_C2","TIMG8_IDX","TIMG7_C1","TIMA0_C1"]}},{"n":50,"nm":"PB2","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART3_TX","UART2_CTS","UART1_CTS"],"I2C":["I2C1_SCL"],"TIM":["TIMA0_C3","TIMG6_C0","TIMA1_C0"]}},{"n":51,"nm":"PB3","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART3_RX","UART2_RTS","UART1_RTS"],"I2C":["I2C1_SDA"],"TIM":["TIMA0_C3N","TIMG6_C1","TIMA1_C1"]}},{"n":52,"nm":"PB4","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART1_TX","UART3_CTS"],"TIM":["TIMA1_C0","TIMA0_C2","TIMA1_C0N"]}},{"n":53,"nm":"PB5","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART1_RX","UART3_RTS"],"TIM":["TIMA1_C1","TIMA0_C2N","TIMA1_C1N"]}},{"n":54,"nm":"PA8","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART1_TX","UART0_RTS"],"SPI":["SPI0_CS0"],"TIM":["TIMA0_C0","TIMA1_C0N"]}},{"n":55,"nm":"PA9","ty":"I/O HS","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART1_RX","UART0_CTS"],"SPI":["SPI0_PICO"],"TIM":["TIMA0_C1","TIMA0_C0N","TIMA1_C1N"],"SYS":["RTC_OUT","CLK_OUT"]}},{"n":56,"nm":"PA10","ty":"I/O HD","cat":"GPIO","ds":"GPIO / 默认 BSL UART_TX","af":{"UART":["UART0_TX"],"SPI":["SPI0_POCI"],"I2C":["I2C0_SDA","I2C1_SDA"],"TIM":["TIMA1_C0","TIMG12_C0","TIMA0_C2"],"SYS":["CLK_OUT"]},"no":"BSL 默认 UART 发送脚；可从 SHUTDOWN 唤醒"},{"n":57,"nm":"PA11","ty":"I/O HD","cat":"GPIO","ds":"GPIO / 默认 BSL UART_RX","af":{"UART":["UART0_RX"],"SPI":["SPI0_SCK"],"I2C":["I2C0_SCL","I2C1_SCL"],"TIM":["TIMA1_C1","TIMA0_C2N"],"COMP":["COMP0_OUT"]},"no":"BSL 默认 UART 接收脚；可从 SHUTDOWN 唤醒"},{"n":58,"nm":"PB6","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART1_TX","UART2_CTS"],"SPI":["SPI1_CS0","SPI0_CS1"],"TIM":["TIMG8_C0","TIMG6_C0","TIMA1_C0N"]}},{"n":59,"nm":"PB7","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART1_RX","UART2_RTS"],"SPI":["SPI1_POCI","SPI0_CS2"],"TIM":["TIMG8_C1","TIMG6_C1","TIMA1_C1N"]}},{"n":60,"nm":"PB8","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART1_CTS"],"SPI":["SPI1_PICO"],"TIM":["TIMA0_C0"],"COMP":["COMP1_OUT"]}},{"n":61,"nm":"PB9","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART1_RTS"],"SPI":["SPI1_SCK"],"TIM":["TIMA0_C1","TIMA0_C0N"]}},{"n":62,"nm":"PB10","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"TIM":["TIMG0_C0","TIMG8_C0","TIMG6_C0"],"COMP":["COMP1_OUT"]}},{"n":63,"nm":"PB11","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"TIM":["TIMG0_C1","TIMG8_C1","TIMG6_C1"],"SYS":["CLK_OUT"]}},{"n":64,"nm":"PB12","ty":"I/O","cat":"GPIO","ds":"GPIO（复位后输入，高阻）","af":{"UART":["UART3_TX"],"TIM":["TIMA0_C2","TIMA_FAL1","TIMA0_C1"]}}];
+
+const MCUS = {
+  f103: {
+    name: "STM32F103C8T6",
+    meta: "LQFP48 · 48 引脚",
+    src: "数据依据 ST DS5319 Rev 20 · 复用功能以 RM0008 为准",
+    afHead: "复用功能（默认 AF / 重映射见备注）",
+    filters: [["ALL","全部"],["UART","串口"],["SPI","SPI"],["I2C","I2C"],["CAN","CAN"],
+              ["USB","USB"],["TIM","定时器"],["ADC","ADC"],["DBG","调试"]],
+    pins: PINS_F103
+  },
+  f407: {
+    name: "STM32F407VET6",
+    meta: "LQFP100 · 100 引脚",
+    src: "数据依据 ST DS8626 Rev 10 · 复用功能以 RM0090 为准",
+    afHead: "复用功能（AF，需 GPIOx_AFR 配置）",
+    filters: [["ALL","全部"],["UART","串口"],["SPI","SPI/I2S"],["I2C","I2C"],["CAN","CAN"],
+              ["USB","USB"],["ETH","以太网"],["TIM","定时器"],["ADC","ADC"],["FSMC","FSMC"],
+              ["SDIO","SDIO"],["DCMI","DCMI"],["DBG","调试"]],
+    pins: PINS_F407
+  },
+  mspm0: {
+    name: "MSPM0G3507",
+    meta: "LQFP-64 (PM) · 64 引脚",
+    src: "数据依据 TI SLASEX6C · 数字复用由 PINCM.PF 选择",
+    afHead: "复用功能（数字功能由 PINCM.PF 选择）",
+    filters: [["ALL","全部"],["UART","串口"],["SPI","SPI"],["I2C","I2C"],["CAN","CAN"],
+              ["TIM","定时器"],["ADC","ADC"],["DAC","DAC"],["COMP","比较器"],["OPA","运放"],["DBG","调试"]],
+    pins: PINS_MSPM0
+  }
+};
+
+
+const tbody = document.getElementById("tbody");
+const filtersEl = document.getElementById("filters");
+const countEl = document.getElementById("count");
+const searchEl = document.getElementById("search");
+const tblWrap = document.getElementById("tblWrap");
+const mcuBar = document.getElementById("mcuBar");
+
+const rootEl = document.documentElement;
+const themeBtn = document.getElementById("themeBtn");
+const iconSun = document.getElementById("iconSun");
+const iconMoon = document.getElementById("iconMoon");
+
+function applyTheme(name){
+  const dark = name !== "light";
+  rootEl.dataset.theme = dark ? "dark" : "light";
+  iconSun.hidden = !dark;
+  iconMoon.hidden = dark;
+  themeBtn.setAttribute("aria-label", dark ? "切换到浅色模式" : "切换到深色模式");
+}
+
+let savedTheme = "dark";
+try { savedTheme = localStorage.getItem("mcuTheme") || "dark"; } catch (e) {}
+applyTheme(savedTheme);
+
+themeBtn.addEventListener("click", () => {
+  const next = rootEl.dataset.theme === "light" ? "dark" : "light";
+  applyTheme(next);
+  try { localStorage.setItem("mcuTheme", next); } catch (e) {}
+});
+
+const state = { id: "f407", f: "ALL" };
+
+function fullText(p){
+  const afs = p.af ? Object.values(p.af).flat() : [];
+  return [p.n, p.nm, p.ds, p.ad || "", ...afs].join(" ").toLowerCase();
+}
+
+function tagsOf(p){
+  const ad = (p.ad || "").toUpperCase();
+  const t = [];
+  if (/ADC\d/.test(ad) || /A[01]_\d/.test(ad) || (p.af && p.af.ADC)) t.push("ADC");
+  if (/DAC\d/.test(ad) || ad.includes("DAC_OUT")) t.push("DAC");
+  if (/COMP\d/.test(ad) || (p.af && p.af.COMP)) t.push("COMP");
+  if (/OPA\d|GPAMP/.test(ad)) t.push("OPA");
+  return t;
+}
+
+Object.values(MCUS).forEach(m => m.pins.forEach(p => {
+  p._q = fullText(p);
+  p.tags = tagsOf(p);
+}));
+
+Object.entries(MCUS).forEach(([id, m]) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.dataset.id = id;
+  b.textContent = m.name;
+  b.setAttribute("aria-pressed", String(id === state.id));
+  b.addEventListener("click", () => setMcu(id));
+  mcuBar.appendChild(b);
+});
+
+function rowHtml(p){
+  let af = "";
+  if (p.af) {
+    for (const k in p.af) {
+      for (const t of p.af[k]) af += `<span class="afc af-${k}">${t}</span>`;
+    }
+  }
+  if (!af) af = '<span class="note">— 无复用功能</span>';
+
+  let ad = p.ad ? `<div>${p.ad}</div>` : "";
+  if (p.no) ad += `<div class="note">⚠ ${p.no}</div>`;
+
+  return `<tr class="${p.cat.toLowerCase()}">` +
+    `<td class="pin-no">${p.n}</td>` +
+    `<td class="pin-nm">${p.nm}</td>` +
+    `<td class="pin-type">${p.ty}</td>` +
+    `<td>${p.ds}</td>` +
+    `<td><div class="af">${af}</div></td>` +
+    `<td>${ad || '<span class="note">—</span>'}</td></tr>`;
+}
+
+function render(list){
+  const pins = MCUS[state.id].pins;
+  if (!list.length) {
+    tbody.innerHTML = '<tr class="empty"><td colspan="6">没有匹配的引脚，换个关键词或点击“全部”。</td></tr>';
+  } else {
+    tbody.innerHTML = list.map(rowHtml).join("");
+  }
+  countEl.textContent = `共 ${list.length} / ${pins.length} 引脚`;
+}
+
+function matchFilter(p){
+  if (state.f === "ALL") return true;
+  if (state.f === "DBG") return p.cat === "DBG";
+  if (p.af && p.af[state.f]) return true;
+  return p.tags.includes(state.f);
+}
+
+function apply(){
+  const q = searchEl.value.trim().toLowerCase();
+  const list = MCUS[state.id].pins.filter(p => matchFilter(p) && (!q || p._q.includes(q)));
+  render(list);
+}
+
+function buildFilters(filters){
+  filtersEl.innerHTML = "";
+  filters.forEach(([key, label]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.key = key;
+    b.className = "fbtn" + (key === state.f ? " active" : "");
+    b.textContent = label;
+    b.setAttribute("aria-pressed", String(key === state.f));
+    b.addEventListener("click", () => {
+      state.f = key;
+      filtersEl.querySelectorAll(".fbtn").forEach(x => {
+        const on = x.dataset.key === key;
+        x.classList.toggle("active", on);
+        x.setAttribute("aria-pressed", String(on));
+      });
+      apply();
+    });
+    filtersEl.appendChild(b);
+  });
+}
+
+function setMcu(id){
+  const m = MCUS[id];
+  if (!m) return;
+  state.id = id;
+  state.f = "ALL";
+  document.getElementById("mcuTitle").textContent = m.name;
+  document.getElementById("mcuMeta").textContent = m.src;
+  document.getElementById("pkgInfo").textContent = m.meta;
+  document.getElementById("afHead").textContent = m.afHead;
+  document.title = m.name + " 引脚功能总表";
+  mcuBar.querySelectorAll("button").forEach(b => {
+    const on = b.dataset.id === id;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  searchEl.value = "";
+  tblWrap.scrollTop = 0;
+  tblWrap.scrollLeft = 0;
+  buildFilters(m.filters);
+  apply();
+}
+
+searchEl.addEventListener("input", apply);
+searchEl.addEventListener("keydown", e => {
+  if (e.key === "Escape" && searchEl.value) {
+    e.preventDefault();
+    searchEl.value = "";
+    apply();
+  }
+});
+
+setMcu(state.id);
+</script>
+</body>
+</html>
